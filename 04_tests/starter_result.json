@@ -1,0 +1,7 @@
+{
+  "result": "EXPECTED_FAIL",
+  "exitCode": 1,
+  "target": "02_starter_project",
+  "seed": 20261227,
+  "reason": "MISSING_COMBAT: expected 30 × 1.5\n\n62 !== 17"
+}

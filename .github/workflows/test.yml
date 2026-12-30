@@ -1,0 +1,30 @@
+name: Battle checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        node: [20, 22]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --prefix 02_starter_project && npm ci --prefix 03_reference_solution
+      - run: cd 03_reference_solution && npx playwright install --with-deps chromium
+      - run: npm run build --prefix 02_starter_project && npm run build --prefix 03_reference_solution
+      - run: node 04_tests/logic.mjs
+      - run: |
+          code=0
+          node 04_tests/verify_e2e.mjs --target 02_starter_project >negative.log 2>&1 || code=$?
+          test "$code" -eq 1 && grep -q MISSING_COMBAT negative.log
+      - run: node 04_tests/verify_e2e.mjs --target 03_reference_solution --strict --report 04_tests/req_coverage.json
+      - run: node 04_tests/stress.mjs
+      - run: node 04_tests/offline.mjs
+      - run: node 04_tests/verify_e2e.mjs --offline --strict
+      - run: node 04_tests/verify_e2e.mjs --offline --touch --strict
+      - run: node 04_tests/ui-regression.mjs
+      - run: node 04_tests/provenance_dedup_check.mjs --strict
